@@ -67,9 +67,11 @@ function helperWrong(spec) {
 
 想强制顺序的话,`inject` 是 entry 选项,补丁层可以让一行依赖另一行,依赖图会强制顺序。
 
-## 5. 提供服务的垫片不能 inject 同名服务
+## 5. 提供服务的垫片不能 inject 同名服务（及 Cordis 4.x `isolate` 警示）
 
-在 `cordis:group` 上写 `isolate: { tools: true }` 可以给子树换一个 `tools` 实例——**纯配置声明,零上游改动**。但那个提供者本身:
+> **DSH 0.4.0 / Cordis 4.x 勘误**：切勿在 `cordis:group` 上写 `isolate: { tools: true }`。Cordis 4.x 的隔离作用域不会回退到父级的 `ctx.tools`，配置该项会在运行时直接抛错。需要裁剪或隔离工具集合时，请改用宿主提供的 `ctx.tools.restrict(filter)` 或 `AgentToolRegistry`。
+
+如果确实在隔离 realm 内提供同名垫片服务，该提供者本身不能声明同名 `inject`：
 
 ```js
 export const inject = ['tools']   // ✗ 死锁:realm 里这个名字解析到它自己要提供的那个
